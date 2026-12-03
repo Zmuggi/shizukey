@@ -196,9 +196,9 @@ bleiben erhalten).
 
 | Was | Wo |
 |---|---|
-| 📖 Anleitung (HyperOS, Shizuku, mobile Daten) | [XDA-Thread](https://xdaforums.com/t/DEIN-THREAD) |
+| 📖 Anleitung (HyperOS, Shizuku, mobile Daten) | [XDA-Thread](https://xdaforums.com/t/guide-xiaomi-15t-pro-hyperos-3-android-17-shizuku-that-survives-reboots-no-more-5g-but-no-internet-and-a-few-more-fixes-no-root.4811338/) |
 | 🔧 Shizuku, das sich in gemerkten WLANs und im ShizuKey-WLAN selbst startet | [shizuku-hyperos-autostart](https://github.com/Zmuggi/shizuku-hyperos-autostart) |
-| 🤖 MacroDroid-Makros (Shizuku-Wächter, WLAN, mobile Daten …) | [macrodroid-hyperos](https://github.com/Zmuggi/macrodroid-hyperos) · [Reddit](https://www.reddit.com/r/macrodroid/comments/DEIN-BEITRAG) |
+| 🤖 MacroDroid-Makros (Shizuku-Wächter, WLAN, mobile Daten …) | [macrodroid-hyperos](https://github.com/Zmuggi/macrodroid-hyperos) · Reddit (link follows) |
 
 Danke an **RikkaW** und alle Mitwirkenden für [Shizuku](https://github.com/RikkaApps/Shizuku) und an **Espressif**
 für [ESP-IDF](https://github.com/espressif/esp-idf).

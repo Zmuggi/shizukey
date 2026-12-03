@@ -211,9 +211,9 @@ QEMU (`esp32s3` / `esp32c3`), connected to `fake_adbd` on the host via `open_eth
 
 | What | Where |
 |---|---|
-| 📖 Guide (HyperOS, Shizuku, mobile data) | [XDA thread](https://xdaforums.com/t/DEIN-THREAD) |
+| 📖 Guide (HyperOS, Shizuku, mobile data) | [XDA thread](https://xdaforums.com/t/guide-xiaomi-15t-pro-hyperos-3-android-17-shizuku-that-survives-reboots-no-more-5g-but-no-internet-and-a-few-more-fixes-no-root.4811338/) |
 | 🔧 Shizuku that starts itself in remembered Wi-Fi and in the ShizuKey Wi-Fi | [shizuku-hyperos-autostart](https://github.com/Zmuggi/shizuku-hyperos-autostart) |
-| 🤖 MacroDroid macros (Shizuku watchdog, Wi-Fi, mobile data …) | [macrodroid-hyperos](https://github.com/Zmuggi/macrodroid-hyperos) · [Reddit](https://www.reddit.com/r/macrodroid/comments/DEIN-BEITRAG) |
+| 🤖 MacroDroid macros (Shizuku watchdog, Wi-Fi, mobile data …) | [macrodroid-hyperos](https://github.com/Zmuggi/macrodroid-hyperos) · Reddit (link follows) |
 
 Thanks to **RikkaW** and all contributors for [Shizuku](https://github.com/RikkaApps/Shizuku) and to **Espressif**
 for [ESP-IDF](https://github.com/espressif/esp-idf).
