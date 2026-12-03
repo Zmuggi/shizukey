@@ -1,0 +1,8 @@
+# Espressif ESP32-S3-USB-OTG board (USB-A host port + battery) - untested.
+# Build:
+#   idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.s3_usb_otg" set-target esp32s3 build
+# (sdkconfig.defaults.esp32s3 is added automatically for the esp32s3 target.)
+CONFIG_SK_BOARD_S3_USB_OTG=y
+# 5 V for the host port from the battery boost converter (works with and without charger).
+# Without a battery use CONFIG_SK_OTG_POWER_USB_DEV=y instead.
+CONFIG_SK_OTG_POWER_BATTERY=y

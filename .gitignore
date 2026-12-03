@@ -1,0 +1,12 @@
+build/
+build-*/
+sdkconfig
+sdkconfig.old
+managed_components/
+host_test/qemu_app/build-*/
+host_test/qemu_app/sdkconfig
+host_test/qemu_app/managed_components/
+host_test/qemu_app/dependencies.lock
+*.pyc
+release/
+dependencies.lock

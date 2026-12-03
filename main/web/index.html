@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShizuKey</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--fg:#17191c;--mut:#646a73;--line:#e3e5e9;--acc:#2563eb;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--inp:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#111316;--card:#1b1e22;--fg:#eceef1;--mut:#9aa1ab;--line:#2c3036;--acc:#6b9bff;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--inp:#14171a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px;max-width:640px;margin:0 auto}
+header h1{font-size:19px;margin:0;flex:1;letter-spacing:.2px}
+main{max-width:640px;margin:0 auto;padding:0 12px 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 12px}
+h2{font-size:16px;margin:0 0 8px;display:inline}
+.pill{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+.pill.ok{color:var(--ok);border-color:currentColor}.pill.warn{color:var(--warn);border-color:currentColor}.pill.bad{color:var(--bad);border-color:currentColor}
+.big{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--mut);flex:none}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn);animation:p 1.2s infinite}.dot.bad{background:var(--bad)}
+@keyframes p{50%{opacity:.35}}
+#bigText{font-size:18px;font-weight:600}
+.sub{color:var(--mut);font-size:13.5px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 12px;font-size:14px}
+dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}
+input,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--inp);color:var(--fg);font:inherit}
+textarea{font:12.5px/1.35 ui-monospace,Menlo,Consolas,monospace;min-height:64px;resize:vertical}
+input[type=checkbox]{width:auto;margin:0 8px 0 0;vertical-align:-2px}
+.check{display:block;color:var(--fg);font-size:14.5px;margin:12px 0 2px}
+.hint{color:var(--mut);font-size:12.5px;margin:2px 0 0}
+button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+button.danger{color:var(--bad);border-color:currentColor}
+button:disabled{opacity:.5}
+.row{display:flex;gap:8px;align-items:center}.row input{flex:1}
+#code{font-size:20px;letter-spacing:4px;text-align:center;max-width:170px}
+ol{padding-left:20px;margin:6px 0 12px}li{margin:4px 0}
+.msg{min-height:1em;margin:8px 0 0;font-size:13.5px}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.err{color:var(--bad);font-size:13.5px;margin:0 0 10px}
+pre{white-space:pre-wrap;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;margin:8px 0 0;max-height:320px;overflow:auto}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary h2:after{content:" ▸";color:var(--mut)}details[open] summary h2:after{content:" ▾"}
+fieldset{border:0;padding:0;margin:14px 0 0}legend{font-weight:600;font-size:14px;padding:0}
+.hidden{display:none!important}
+footer{color:var(--mut);font-size:12px;text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<header><h1>ShizuKey</h1><span id="pill" class="pill">…</span><button id="langBtn" type="button">EN</button></header>
+<main>
+
+<section id="setup" class="card hidden">
+  <h2 data-t="setup_t"></h2>
+  <p class="sub" data-t="setup_p"></p>
+  <label for="s_ssid" data-t="ap_ssid"></label><input id="s_ssid" maxlength="32" autocomplete="off">
+  <label for="s_pw" data-t="new_pw"></label><input id="s_pw" type="password" maxlength="63" autocomplete="new-password">
+  <label for="s_pw2" data-t="new_pw2"></label><input id="s_pw2" type="password" maxlength="63" autocomplete="new-password">
+  <p></p><button id="s_save" class="primary" data-t="save_restart"></button>
+  <p id="s_msg" class="msg"></p>
+</section>
+
+<section id="main" class="card">
+  <div class="big"><span id="dot" class="dot"></span><div><div id="bigText">…</div><div id="subText" class="sub"></div></div></div>
+  <dl>
+    <dt data-t="conn"></dt><dd id="d_conn">–</dd>
+    <dt data-t="phone"></dt><dd id="d_phone">–</dd>
+    <dt>Shizuku</dt><dd id="d_shizuku">–</dd>
+    <dt data-t="pairing"></dt><dd id="d_paired">–</dd>
+  </dl>
+  <p id="err" class="err hidden"></p>
+  <button id="b_start" class="primary" data-t="start_now"></button>
+  <p id="m_msg" class="msg"></p>
+</section>
+
+<section id="pairCard" class="card">
+  <h2 data-t="pair_t"></h2>
+  <ol><li id="pair1"></li><li data-t="pair_2"></li><li data-t="pair_3"></li></ol>
+  <div class="row"><input id="code" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code"><button id="b_pair" class="primary" data-t="pair_btn"></button></div>
+  <p id="pairMsg" class="msg"></p>
+  <p id="usbNote" class="hint hidden" data-t="pair_usb"></p>
+  <details><summary class="hint" data-t="manual"></summary>
+    <div class="row" style="margin-top:6px"><input id="p_host" placeholder="192.168.4.2"><input id="p_port" placeholder="Port" inputmode="numeric" style="max-width:110px"></div>
+    <p class="hint" data-t="manual_h"></p>
+  </details>
+</section>
+
+<section class="card">
+<details id="cfgBox"><summary><h2 data-t="settings"></h2></summary>
+  <fieldset><legend data-t="f_shizuku"></legend>
+    <label for="c_pkg" data-t="pkg"></label><input id="c_pkg" autocapitalize="off" spellcheck="false">
+    <label for="c_cmd" data-t="cmd"></label><textarea id="c_cmd" spellcheck="false" autocapitalize="off" maxlength="399"></textarea>
+    <p class="hint" data-t="cmd_h"></p>
+  </fieldset>
+  <fieldset><legend data-t="f_conn"></legend>
+    <label class="check" id="l_usb"><input type="checkbox" id="c_use_usb"><span data-t="use_usb"></span></label>
+    <label class="check"><input type="checkbox" id="c_use_wifi"><span data-t="use_wifi"></span></label>
+    <label class="check"><input type="checkbox" id="c_watchdog"><span data-t="watchdog"></span></label>
+    <label for="c_wd" data-t="wd_interval"></label><input id="c_wd" type="number" min="30" max="3600">
+    <label class="check"><input type="checkbox" id="c_sleep"><span data-t="sleep"></span></label>
+    <p class="hint" data-t="sleep_h"></p>
+    <label for="c_sleep_d" data-t="sleep_delay"></label><input id="c_sleep_d" type="number" min="30" max="3600">
+    <div id="tcpBox"><label for="c_tcp" data-t="tcpip"></label><input id="c_tcp" type="number" min="0" max="65535">
+    <p class="hint" data-t="tcpip_h"></p></div>
+  </fieldset>
+  <fieldset><legend data-t="f_wifi"></legend>
+    <label for="c_ap_ssid" data-t="ap_ssid"></label><input id="c_ap_ssid" maxlength="32">
+    <label for="c_ap_pass" data-t="ap_pass"></label><input id="c_ap_pass" type="password" maxlength="63" placeholder="••••••••" autocomplete="new-password">
+    <label class="check"><input type="checkbox" id="c_nogw"><span data-t="nogw"></span></label>
+    <label for="c_sta_ssid" data-t="sta_ssid"></label><input id="c_sta_ssid" maxlength="32">
+    <label for="c_sta_pass" data-t="sta_pass"></label><input id="c_sta_pass" type="password" maxlength="63" placeholder="••••••••" autocomplete="new-password">
+    <p class="hint" data-t="sta_h"></p>
+  </fieldset>
+  <p></p><button id="c_save" class="primary" data-t="save"></button>
+  <p id="c_msg" class="msg"></p>
+</details>
+</section>
+
+<section class="card">
+<details id="logBox"><summary><h2 data-t="log"></h2></summary><pre id="log"></pre></details>
+</section>
+
+<section class="card">
+<details id="advBox"><summary><h2 data-t="adv"></h2></summary>
+  <p class="hint" data-t="pubkey_h"></p>
+  <textarea id="pubkey" readonly rows="4"></textarea>
+  <p></p><button id="b_reboot" data-t="reboot"></button> <button id="b_forget" class="danger" data-t="forget"></button>
+  <p id="a_msg" class="msg"></p>
+</details>
+</section>
+<footer id="foot"></footer>
+</main>
+
+<script>
+"use strict";
+const T = {
+de: {
+  setup_t: "Einrichtung", setup_p: "Lege zuerst ein eigenes Passwort für das ShizuKey-WLAN fest. Danach startet das Gerät neu – verbinde dich dann mit dem neuen Passwort und öffne wieder http://192.168.4.1.",
+  ap_ssid: "WLAN-Name von ShizuKey", new_pw: "Neues WLAN-Passwort (mind. 8 Zeichen)", new_pw2: "Passwort wiederholen",
+  save_restart: "Speichern & neu starten", conn: "Verbindung", phone: "Handy", pairing: "Kopplung", start_now: "Jetzt prüfen / starten",
+  pair_t: "Mit dem Handy koppeln (WLAN)",
+  pair_1: "Handy mit dem WLAN „{ssid}“ verbinden. Bei „Kein Internet“: verbunden bleiben.",
+  pair_2: "Entwickleroptionen → Kabelloses Debugging einschalten → „Gerät über einen Kopplungscode koppeln“. Den Dialog offen lassen (Split-Screen mit dieser Seite).",
+  pair_3: "Den 6-stelligen Code hier eingeben und „Koppeln“ tippen.",
+  pair_btn: "Koppeln", pair_usb: "Über USB ist kein Koppeln nötig: Beim ersten Anstecken am Handy „USB-Debugging zulassen“ mit „Immer zulassen“ bestätigen.",
+  manual: "IP und Port manuell angeben", manual_h: "Nur nötig, wenn die automatische Suche scheitert. IP und Port stehen im Kopplungsdialog.",
+  settings: "Einstellungen", f_shizuku: "Shizuku", pkg: "Paketname der Shizuku-App (oder deines Forks)",
+  cmd: "Eigener Startbefehl (leer = Standard)", cmd_h: "Wird als „adb shell“-Befehl ausgeführt. Standard: libshizuku.so der App, Fallback start.sh.",
+  f_conn: "Verbindung & Verhalten", use_usb: "ADB über USB (ESP32-S3 als USB-Host)", use_wifi: "ADB über kabelloses Debugging (WLAN)",
+  watchdog: "Regelmäßig prüfen und Shizuku bei Bedarf neu starten", wd_interval: "Prüfintervall (Sekunden)",
+  sleep: "Nach erfolgreichem Start schlafen gehen", sleep_h: "Spart Strom, wenn der ESP vom Handy versorgt wird: Beim Neustart des Handys fällt der Strom kurz weg und der ESP wacht neu auf. Ohne Watchdog-Funktion während des Schlafs.",
+  sleep_delay: "Verzögerung bis zum Schlafen (Sekunden)",
+  tcpip: "adb-TCP-Port nach USB-Start (0 = aus)", tcpip_h: "Schaltet adbd per USB in den TCP-Modus (wie „adb tcpip 5555“), damit Apps Shizuku bis zum nächsten Neustart selbst neu starten können. Der Port ist dann im WLAN offen (mit Schlüssel-Prüfung).",
+  f_wifi: "WLAN", ap_pass: "Neues WLAN-Passwort (leer = unverändert)", nogw: "Kein Gateway anbieten (Handy nutzt weiter mobile Daten)",
+  sta_ssid: "Zusätzlich mit diesem WLAN verbinden (optional, z. B. Heimnetz)", sta_pass: "Passwort dieses WLANs (leer = unverändert)",
+  sta_h: "Dann findet ShizuKey das Handy auch, wenn es im Heim-WLAN ist. Die Einstellungsseite bleibt nur im ShizuKey-WLAN erreichbar.",
+  save: "Speichern", log: "Protokoll", adv: "Erweitert", pubkey_h: "Öffentlicher ADB-Schlüssel dieses Geräts:",
+  reboot: "Neu starten", forget: "Schlüssel & Kopplung löschen", forget_q: "Schlüssel und Kopplung wirklich löschen? Danach muss neu gekoppelt bzw. USB-Debugging neu erlaubt werden.",
+  saved: "Gespeichert.", restarting: "Gerät startet neu … ggf. neu mit dem WLAN verbinden.", pw_mismatch: "Die Passwörter stimmen nicht überein.",
+  usb: "USB", wifi: "WLAN", none: "–", yes: "läuft", no: "läuft nicht", unknown: "unbekannt", paired_yes: "gekoppelt", paired_no: "nicht gekoppelt",
+  ago: "vor {t}", s: "s", min: "min", h: "h", checked: "Zuletzt bestätigt {t}", sleep_in: "Schlafmodus in {n} s",
+  clients: "{n} Gerät(e) im ShizuKey-WLAN", requested: "Angefordert …",
+  st_boot: ["Startet …", ""], st_setup: ["Einrichtung nötig", "Lege unten ein eigenes WLAN-Passwort fest."],
+  st_keygen: ["Erzeuge Schlüssel …", "Einmalig, dauert bis zu einer Minute."],
+  st_idle: ["Warte auf das Handy", ""], st_idle_usb: "Per USB anstecken oder mit dem WLAN „{ssid}“ verbinden.", st_idle_wifi: "Handy mit dem WLAN „{ssid}“ verbinden.",
+  st_connecting: ["Verbinde …", ""], st_wait_auth: ["Bitte am Handy bestätigen", "„USB-Debugging zulassen?“ – „Von diesem Computer immer zulassen“ anhaken."],
+  st_wait_boot: ["Handy startet noch …", "Shizuku wird gestartet, sobald das System bereit ist."], st_starting: ["Starte Shizuku …", ""],
+  st_running: ["Shizuku läuft", ""], st_not_paired: ["Noch nicht gekoppelt", "Koppeln wie unten beschrieben."], st_error: ["Problem", ""]
+},
+en: {
+  setup_t: "Setup", setup_p: "First choose your own password for the ShizuKey Wi-Fi. The device then restarts – reconnect with the new password and open http://192.168.4.1 again.",
+  ap_ssid: "ShizuKey Wi-Fi name", new_pw: "New Wi-Fi password (min. 8 characters)", new_pw2: "Repeat password",
+  save_restart: "Save & restart", conn: "Connection", phone: "Phone", pairing: "Pairing", start_now: "Check / start now",
+  pair_t: "Pair with the phone (Wi-Fi)",
+  pair_1: "Connect the phone to the Wi-Fi “{ssid}”. If it says “No internet”: stay connected.",
+  pair_2: "Developer options → Wireless debugging on → “Pair device with pairing code”. Keep the dialog open (split screen with this page).",
+  pair_3: "Enter the 6-digit code here and tap “Pair”.",
+  pair_btn: "Pair", pair_usb: "No pairing needed over USB: when plugging in the first time, confirm “Allow USB debugging” with “Always allow”.",
+  manual: "Enter IP and port manually", manual_h: "Only needed if the automatic search fails. IP and port are shown in the pairing dialog.",
+  settings: "Settings", f_shizuku: "Shizuku", pkg: "Package name of the Shizuku app (or your fork)",
+  cmd: "Custom start command (empty = default)", cmd_h: "Runs as an “adb shell” command. Default: the app's libshizuku.so, fallback start.sh.",
+  f_conn: "Connection & behaviour", use_usb: "ADB over USB (ESP32-S3 as USB host)", use_wifi: "ADB over wireless debugging (Wi-Fi)",
+  watchdog: "Check regularly and restart Shizuku if needed", wd_interval: "Check interval (seconds)",
+  sleep: "Go to sleep after a successful start", sleep_h: "Saves power when the ESP is powered by the phone: when the phone reboots, power drops briefly and the ESP wakes up again. No watchdog while sleeping.",
+  sleep_delay: "Delay before sleeping (seconds)",
+  tcpip: "adb TCP port after USB start (0 = off)", tcpip_h: "Switches adbd to TCP mode over USB (like “adb tcpip 5555”) so apps can restart Shizuku themselves until the next reboot. The port is then open in Wi-Fi networks (key-checked).",
+  f_wifi: "Wi-Fi", ap_pass: "New Wi-Fi password (empty = unchanged)", nogw: "Offer no gateway (phone keeps using mobile data)",
+  sta_ssid: "Also join this Wi-Fi (optional, e.g. home network)", sta_pass: "Password of that Wi-Fi (empty = unchanged)",
+  sta_h: "Then ShizuKey also finds the phone in your home Wi-Fi. The settings page stays reachable only inside the ShizuKey Wi-Fi.",
+  save: "Save", log: "Log", adv: "Advanced", pubkey_h: "Public ADB key of this device:",
+  reboot: "Restart", forget: "Delete key & pairing", forget_q: "Really delete key and pairing? You will have to pair / allow USB debugging again.",
+  saved: "Saved.", restarting: "Restarting … reconnect to the Wi-Fi if needed.", pw_mismatch: "Passwords do not match.",
+  usb: "USB", wifi: "Wi-Fi", none: "–", yes: "running", no: "not running", unknown: "unknown", paired_yes: "paired", paired_no: "not paired",
+  ago: "{t} ago", s: "s", min: "min", h: "h", checked: "Last confirmed {t}", sleep_in: "Sleeping in {n} s",
+  clients: "{n} device(s) in the ShizuKey Wi-Fi", requested: "Requested …",
+  st_boot: ["Starting …", ""], st_setup: ["Setup required", "Set your own Wi-Fi password below."],
+  st_keygen: ["Generating key …", "One-time, takes up to a minute."],
+  st_idle: ["Waiting for the phone", ""], st_idle_usb: "Plug it in via USB or connect it to the Wi-Fi “{ssid}”.", st_idle_wifi: "Connect the phone to the Wi-Fi “{ssid}”.",
+  st_connecting: ["Connecting …", ""], st_wait_auth: ["Please confirm on the phone", "“Allow USB debugging?” – tick “Always allow from this computer”."],
+  st_wait_boot: ["Phone is still booting …", "Shizuku will be started as soon as the system is ready."], st_starting: ["Starting Shizuku …", ""],
+  st_running: ["Shizuku is running", ""], st_not_paired: ["Not paired yet", "Pair as described below."], st_error: ["Problem", ""]
+}};
+const $ = id => document.getElementById(id);
+let lang = "de", S = null, cfgFilled = false, pairPending = false;
+try { lang = localStorage.getItem("sk_lang") || ((navigator.language || "de").startsWith("de") ? "de" : "en"); } catch (e) {}
+const t = (k, v) => { let s = T[lang][k]; if (s === undefined) s = k; if (v) for (const n in v) s = s.split("{" + n + "}").join(v[n]); return s; };
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  $("langBtn").textContent = lang === "de" ? "EN" : "DE";
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
+  if (S) render(S);
+}
+$("langBtn").onclick = () => { lang = lang === "de" ? "en" : "de"; try { localStorage.setItem("sk_lang", lang); } catch (e) {} applyLang(); };
+
+function dur(sec) {
+  if (sec < 90) return sec + " " + t("s");
+  if (sec < 5400) return Math.round(sec / 60) + " " + t("min");
+  return Math.round(sec / 3600) + " " + t("h");
+}
+
+function render(s) {
+  const st = s.state, ssid = s.cfg.ap_ssid;
+  $("setup").classList.toggle("hidden", !s.setup);
+  ["main", "pairCard"].forEach(id => $(id).classList.toggle("hidden", s.setup));
+  document.querySelectorAll("#cfgBox, #advBox").forEach(e => e.closest(".card").classList.toggle("hidden", s.setup));
+  if (s.setup && !$("s_ssid").value) $("s_ssid").value = ssid;
+
+  const pair = t("st_" + st) || ["?", ""];
+  let sub = pair[1];
+  if (st === "idle") sub = t(s.usb_supported && s.cfg.use_usb ? "st_idle_usb" : "st_idle_wifi", {ssid});
+  if (st === "running" && s.last_ok_s >= 0) sub = t("checked", {t: t("ago", {t: dur(s.last_ok_s)})});
+  if (st === "error") sub = s.error;
+  if (s.sleep_in >= 0) sub += (sub ? " · " : "") + t("sleep_in", {n: Math.max(0, s.sleep_in)});
+  $("bigText").textContent = pair[0];
+  $("subText").textContent = sub;
+  const cls = st === "running" ? "ok" : (st === "error" || st === "not_paired") ? "bad" : (st === "idle" || st === "setup") ? "" : "warn";
+  $("dot").className = "dot " + cls;
+  $("pill").className = "pill " + cls;
+  $("pill").textContent = s.shizuku ? "Shizuku ✓" : pair[0];
+
+  let conn = [];
+  if (s.usb) conn.push(t("usb"));
+  if (s.wifi_clients > 0) conn.push(t("clients", {n: s.wifi_clients}));
+  if (s.sta) conn.push(s.cfg.sta_ssid + " (" + s.sta_ip + ")");
+  $("d_conn").textContent = conn.length ? conn.join(" · ") : t("none");
+  $("d_phone").textContent = (s.phone || t("none")) + (s.transport === "wifi" && s.phone_ip ? " · " + s.phone_ip : "") + (s.transport ? " · " + t(s.transport) : "");
+  $("d_shizuku").textContent = s.shizuku ? t("yes") : (s.last_ok_s < 0 ? t("unknown") : t("no"));
+  $("d_paired").textContent = s.paired ? t("paired_yes") + (s.paired_with ? " (" + s.paired_with + ")" : "") : t("paired_no");
+  const showErr = s.error && st !== "error" && st !== "running" && !s.setup;
+  $("err").classList.toggle("hidden", !showErr);
+  $("err").className = (showErr ? "" : "hidden ") + (st === "not_paired" || s.attempts > 0 ? "err" : "hint");
+  $("err").textContent = showErr ? s.error : "";
+
+  $("pair1").textContent = t("pair_1", {ssid});
+  $("usbNote").classList.toggle("hidden", !s.usb_supported);
+  if (pairPending || s.pair.state === "busy") {
+    const m = $("pairMsg");
+    m.textContent = s.pair.msg; m.className = "msg" + (s.pair.state === "ok" ? " ok" : s.pair.state === "fail" ? " bad" : "");
+    if (s.pair.state === "ok" || s.pair.state === "fail") pairPending = false;
+  }
+  $("b_pair").disabled = s.pair.state === "busy" || !s.key_ready;
+
+  $("l_usb").classList.toggle("hidden", !s.usb_supported);
+  $("tcpBox").classList.toggle("hidden", !s.usb_supported);
+  if (!cfgFilled) {
+    const c = s.cfg;
+    $("c_pkg").value = c.pkg; $("c_cmd").value = c.cmd;
+    $("c_use_usb").checked = c.use_usb; $("c_use_wifi").checked = c.use_wifi;
+    $("c_watchdog").checked = c.watchdog; $("c_wd").value = c.wd_interval;
+    $("c_sleep").checked = c.sleep_after; $("c_sleep_d").value = c.sleep_delay;
+    $("c_tcp").value = c.tcpip_port; $("c_ap_ssid").value = c.ap_ssid;
+    $("c_nogw").checked = c.no_gateway; $("c_sta_ssid").value = c.sta_ssid;
+    cfgFilled = true;
+  }
+  $("foot").textContent = "ShizuKey " + s.version + " · " + s.chip + " · uptime " + dur(s.uptime);
+}
+
+async function poll() {
+  try {
+    const r = await fetch("/api/status", {cache: "no-store"});
+    if (r.ok) { S = await r.json(); render(S); }
+  } catch (e) {}
+  if ($("logBox").open) {
+    try { const r = await fetch("/api/log"); if (r.ok) { const l = $("log"); const atEnd = l.scrollTop + l.clientHeight >= l.scrollHeight - 8; l.textContent = await r.text(); if (atEnd) l.scrollTop = l.scrollHeight; } } catch (e) {}
+  }
+}
+
+async function post(url, data, msgEl) {
+  const body = new URLSearchParams(data || {});
+  try {
+    const r = await fetch(url, {method: "POST", body, headers: {"Content-Type": "application/x-www-form-urlencoded"}});
+    const j = await r.json();
+    if (msgEl) { msgEl.textContent = j.ok ? (j.restart ? t("restarting") : t("saved")) : j.error; msgEl.className = "msg " + (j.ok ? "ok" : "bad"); }
+    return j;
+  } catch (e) { if (msgEl) { msgEl.textContent = String(e); msgEl.className = "msg bad"; } return {ok: false}; }
+}
+
+$("s_save").onclick = () => {
+  if ($("s_pw").value !== $("s_pw2").value) { $("s_msg").textContent = t("pw_mismatch"); $("s_msg").className = "msg bad"; return; }
+  post("/api/config", {ap_ssid: $("s_ssid").value.trim(), ap_pass: $("s_pw").value, lang}, $("s_msg"));
+};
+$("b_start").onclick = async () => { const j = await post("/api/start", {}, null); $("m_msg").textContent = j.ok ? t("requested") : (j.error || ""); setTimeout(() => $("m_msg").textContent = "", 4000); };
+$("b_pair").onclick = async () => {
+  const code = $("code").value.replace(/\D/g, "");
+  pairPending = true; $("pairMsg").className = "msg"; $("pairMsg").textContent = t("requested");
+  const j = await post("/api/pair", {code, host: $("p_host").value.trim(), port: $("p_port").value.trim()}, null);
+  if (!j.ok) { pairPending = false; $("pairMsg").textContent = j.error || "error"; $("pairMsg").className = "msg bad"; }
+};
+$("code").addEventListener("keydown", e => { if (e.key === "Enter") $("b_pair").click(); });
+$("c_save").onclick = async () => {
+  const b = v => v ? "1" : "0";
+  const d = {pkg: $("c_pkg").value.trim(), cmd: $("c_cmd").value.trim(), use_usb: b($("c_use_usb").checked), use_wifi: b($("c_use_wifi").checked),
+    watchdog: b($("c_watchdog").checked), wd_interval: $("c_wd").value, sleep_after: b($("c_sleep").checked), sleep_delay: $("c_sleep_d").value,
+    tcpip_port: $("c_tcp").value || "0", ap_ssid: $("c_ap_ssid").value.trim(), ap_pass: $("c_ap_pass").value, no_gateway: b($("c_nogw").checked),
+    sta_ssid: $("c_sta_ssid").value.trim(), sta_pass: $("c_sta_pass").value, lang};
+  const j = await post("/api/config", d, $("c_msg"));
+  if (j.ok) { $("c_ap_pass").value = ""; $("c_sta_pass").value = ""; cfgFilled = false; }
+};
+$("advBox").addEventListener("toggle", async () => { if ($("advBox").open) { try { $("pubkey").value = await (await fetch("/api/pubkey")).text(); } catch (e) {} } });
+$("logBox").addEventListener("toggle", poll);
+$("b_reboot").onclick = () => post("/api/reboot", {}, $("a_msg"));
+$("b_forget").onclick = () => { if (confirm(t("forget_q"))) post("/api/forget", {}, $("a_msg")); };
+
+applyLang();
+poll();
+setInterval(poll, 2000);
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 300" width="860" height="300" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14">
+  <title>WLAN-Modus: drei Möglichkeiten für die Stromversorgung</title>
+  <rect x="0" y="0" width="860" height="300" fill="#ffffff"/>
+  <!-- A -->
+  <text x="140" y="30" text-anchor="middle" font-weight="700">A  Strom vom Handy</text>
+  <rect x="30" y="60" width="56" height="110" rx="10" fill="#24292f"/><rect x="37" y="70" width="42" height="80" rx="4" fill="#57606a"/>
+  <text x="58" y="190" text-anchor="middle" font-size="12">Handy</text>
+  <line x1="86" y1="115" x2="170" y2="115" stroke="#57606a" stroke-width="5"/>
+  <text x="128" y="105" text-anchor="middle" font-size="11" fill="#57606a">C→C-Kabel</text>
+  <rect x="170" y="85" width="90" height="60" rx="6" fill="#1f6f43"/><text x="215" y="120" text-anchor="middle" fill="#fff" font-size="12">C3 / C6</text>
+  <text x="140" y="230" text-anchor="middle" font-size="12" fill="#57606a">Board braucht CC-Widerstände</text>
+  <text x="140" y="248" text-anchor="middle" font-size="12" fill="#57606a">am USB-C (sonst bleibt es aus)</text>
+  <!-- B -->
+  <text x="430" y="30" text-anchor="middle" font-weight="700">B  ohne CC-Widerstände</text>
+  <rect x="320" y="60" width="56" height="110" rx="10" fill="#24292f"/><rect x="327" y="70" width="42" height="80" rx="4" fill="#57606a"/>
+  <text x="348" y="190" text-anchor="middle" font-size="12">Handy</text>
+  <rect x="376" y="105" width="34" height="20" rx="3" fill="#bf8700"/><text x="393" y="98" text-anchor="middle" font-size="11" fill="#57606a">OTG</text>
+  <line x1="410" y1="115" x2="470" y2="115" stroke="#57606a" stroke-width="5"/>
+  <text x="440" y="140" text-anchor="middle" font-size="11" fill="#57606a">A→C-Kabel</text>
+  <rect x="470" y="85" width="90" height="60" rx="6" fill="#1f6f43"/><text x="515" y="120" text-anchor="middle" fill="#fff" font-size="12">C3 / C6</text>
+  <text x="430" y="230" text-anchor="middle" font-size="12" fill="#57606a">OTG-Adapter (USB-C-Stecker →</text>
+  <text x="430" y="248" text-anchor="middle" font-size="12" fill="#57606a">USB-A-Buchse) + A→C-Kabel</text>
+  <!-- C -->
+  <text x="730" y="30" text-anchor="middle" font-weight="700">C  eigener Akku</text>
+  <rect x="640" y="70" width="150" height="70" rx="6" fill="#1f6f43"/><text x="715" y="100" text-anchor="middle" fill="#fff" font-size="12">XIAO C3/C6/S3</text>
+  <text x="715" y="120" text-anchor="middle" fill="#ffd33d" font-size="11">BAT+ / BAT− (Rückseite)</text>
+  <line x1="690" y1="140" x2="690" y2="175" stroke="#d1242f" stroke-width="3"/>
+  <line x1="740" y1="140" x2="740" y2="175" stroke="#24292f" stroke-width="3"/>
+  <rect x="660" y="175" width="110" height="40" rx="6" fill="#eef2f7" stroke="#57606a"/><text x="715" y="200" text-anchor="middle" font-size="12">LiPo 3,7 V</text>
+  <text x="730" y="248" text-anchor="middle" font-size="12" fill="#57606a">mit Schutzschaltung; lädt über USB-C</text>
+  <text x="430" y="288" text-anchor="middle" font-size="12" fill="#57606a">Alternativ immer möglich: Powerbank oder Autoladegerät an den USB-C des Boards.</text>
+</svg>

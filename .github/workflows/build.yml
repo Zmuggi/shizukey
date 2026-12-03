@@ -1,0 +1,55 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  release:
+    types: [published]
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { target: esp32s3, name: esp32s3, defaults: "sdkconfig.defaults" }
+          - { target: esp32s3, name: esp32s3-usb-otg, defaults: "sdkconfig.defaults;sdkconfig.defaults.s3_usb_otg" }
+          - { target: esp32c6, name: esp32c6, defaults: "sdkconfig.defaults" }
+          - { target: esp32c3, name: esp32c3, defaults: "sdkconfig.defaults" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: v5.5
+          target: ${{ matrix.target }}
+          command: >-
+            idf.py -B build-${{ matrix.name }} -DSDKCONFIG=build-${{ matrix.name }}/sdkconfig
+            -DSDKCONFIG_DEFAULTS="${{ matrix.defaults }}" build &&
+            cd build-${{ matrix.name }} &&
+            esptool.py --chip ${{ matrix.target }} merge_bin -o ../shizukey-${{ matrix.name }}.bin @flash_args
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shizukey-${{ matrix.name }}
+          path: shizukey-${{ matrix.name }}.bin
+      - name: Attach to release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" shizukey-${{ matrix.name }}.bin --clobber
+
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y ninja-build cmake
+          pip install adb-shell cryptography
+          git clone --depth 1 https://github.com/google/boringssl ~/boringssl
+          cmake -S ~/boringssl -B ~/boringssl/build -GNinja -DCMAKE_BUILD_TYPE=Release
+          ninja -C ~/boringssl/build crypto ssl
+          git clone --depth 1 --branch v3.6.4 https://github.com/Mbed-TLS/mbedtls ~/mbedtls
+          cd ~/mbedtls && git submodule update --init --depth 1
+      - name: Run
+        run: MBEDTLS_SRC=~/mbedtls BORINGSSL=~/boringssl host_test/run_tests.sh

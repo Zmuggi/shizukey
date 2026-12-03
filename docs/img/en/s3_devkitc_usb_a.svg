@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 400" width="860" height="400" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14">
+  <title>ESP32-S3-DevKitC-1: USB-A socket on the native USB pins</title>
+  <rect x="0" y="0" width="860" height="400" fill="#ffffff"/>
+  <!-- Powerbank -->
+  <rect x="20" y="40" width="130" height="70" rx="10" fill="#eef2f7" stroke="#57606a"/>
+  <text x="85" y="70" text-anchor="middle" font-weight="600">Powerbank</text>
+  <text x="85" y="90" text-anchor="middle" fill="#57606a" font-size="12">or charger</text>
+  <line x1="150" y1="75" x2="225" y2="75" stroke="#57606a" stroke-width="3"/>
+  <text x="188" y="66" text-anchor="middle" font-size="12" fill="#57606a">USB-C</text>
+  <!-- DevKit -->
+  <rect x="225" y="30" width="250" height="330" rx="8" fill="#1f6f43" stroke="#0e3d24"/>
+  <text x="350" y="58" text-anchor="middle" fill="#ffffff" font-weight="700">ESP32-S3-DevKitC-1</text>
+  <rect x="225" y="62" width="26" height="28" fill="#c9d1d9" stroke="#57606a"/>
+  <text x="260" y="81" fill="#ffffff" font-size="12">“UART” port (power + console)</text>
+  <rect x="225" y="300" width="26" height="28" fill="#c9d1d9" stroke="#57606a"/>
+  <text x="260" y="319" fill="#ffffff" font-size="12">“USB” port – leave free</text>
+  <!-- Pins -->
+  <g font-size="13" fill="#ffffff">
+    <circle cx="462" cy="130" r="7" fill="#ffd33d"/><text x="448" y="135" text-anchor="end">5V</text>
+    <circle cx="462" cy="170" r="7" fill="#ffd33d"/><text x="448" y="175" text-anchor="end">GPIO19 (D−)</text>
+    <circle cx="462" cy="210" r="7" fill="#ffd33d"/><text x="448" y="215" text-anchor="end">GPIO20 (D+)</text>
+    <circle cx="462" cy="250" r="7" fill="#ffd33d"/><text x="448" y="255" text-anchor="end">GND</text>
+  </g>
+  <!-- Wires -->
+  <line x1="469" y1="130" x2="600" y2="130" stroke="#d1242f" stroke-width="4"/>
+  <line x1="469" y1="170" x2="600" y2="170" stroke="#8c959f" stroke-width="4"/>
+  <line x1="469" y1="210" x2="600" y2="210" stroke="#1a7f37" stroke-width="4"/>
+  <line x1="469" y1="250" x2="600" y2="250" stroke="#24292f" stroke-width="4"/>
+  <text x="535" y="122" text-anchor="middle" font-size="12" fill="#d1242f">red</text>
+  <text x="535" y="162" text-anchor="middle" font-size="12" fill="#57606a">white</text>
+  <text x="535" y="202" text-anchor="middle" font-size="12" fill="#1a7f37">green</text>
+  <text x="535" y="242" text-anchor="middle" font-size="12" fill="#24292f">black</text>
+  <!-- USB-A breakout -->
+  <rect x="600" y="100" width="120" height="180" rx="6" fill="#0969da" stroke="#0a3069"/>
+  <text x="660" y="295" text-anchor="middle" font-size="12" fill="#24292f">USB-A socket (breakout)</text>
+  <g font-size="12" fill="#ffffff">
+    <text x="610" y="135">VBUS</text><text x="610" y="175">D−</text><text x="610" y="215">D+</text><text x="610" y="255">GND</text>
+  </g>
+  <rect x="690" y="150" width="30" height="80" fill="#c9d1d9" stroke="#57606a"/>
+  <!-- Cable to phone -->
+  <path d="M720 190 C 760 190, 760 190, 790 190" stroke="#57606a" stroke-width="5" fill="none"/>
+  <text x="755" y="180" text-anchor="middle" font-size="11" fill="#57606a">A→C cable</text>
+  <rect x="790" y="140" width="56" height="110" rx="10" fill="#24292f"/>
+  <rect x="797" y="150" width="42" height="80" rx="4" fill="#57606a"/>
+  <text x="818" y="270" text-anchor="middle" font-size="12">Phone</text>
+  <text x="430" y="388" text-anchor="middle" font-size="12" fill="#57606a">Use a normal USB-A→USB-C cable (not C→C): it tells the phone “you are connected to a host”.</text>
+</svg>

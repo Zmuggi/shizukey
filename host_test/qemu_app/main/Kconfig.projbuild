@@ -1,0 +1,5 @@
+menu "Test"
+    config TEST_PORT
+        int "fake_adbd base port"
+        default 37500
+endmenu

@@ -1,0 +1,77 @@
+menu "ShizuKey"
+
+    config SK_DEFAULT_AP_PASSWORD
+        string "Default Wi-Fi password (must be changed in the web UI)"
+        default "shizukey"
+        help
+            Password of the ShizuKey access point until the user sets their own
+            in the web UI (http://192.168.4.1). Must be at least 8 characters.
+
+    choice SK_BOARD
+        prompt "Board"
+        default SK_BOARD_GENERIC
+        help
+            Only boards with special wiring need their own entry.
+
+        config SK_BOARD_GENERIC
+            bool "Generic (DevKit, SuperMini, XIAO, ...)"
+        config SK_BOARD_S3_USB_OTG
+            bool "Espressif ESP32-S3-USB-OTG (USB-A host port, battery) - untested"
+            depends on IDF_TARGET_ESP32S3
+            help
+                Enables the USB-A host port of the ESP32-S3-USB-OTG board at start-up:
+                GPIO18 USB_SEL, GPIO12 DEV_VBUS_EN or GPIO13 BOOST_EN, GPIO17 LIMIT_EN.
+                Not yet tested on real hardware.
+    endchoice
+
+    choice SK_OTG_POWER
+        prompt "5 V for the USB-A host port"
+        depends on SK_BOARD_S3_USB_OTG
+        default SK_OTG_POWER_BATTERY
+
+        config SK_OTG_POWER_BATTERY
+            bool "Battery (boost converter) - works with and without charger"
+        config SK_OTG_POWER_USB_DEV
+            bool "USB_DEV plug (charger / power bank) - no battery fitted"
+    endchoice
+
+    choice SK_LED_TYPE
+        prompt "Status LED"
+        default SK_LED_GPIO if SK_BOARD_S3_USB_OTG
+        default SK_LED_WS2812
+
+        config SK_LED_NONE
+            bool "None"
+        config SK_LED_WS2812
+            bool "WS2812 RGB LED (DevKit boards, C6 SuperMini)"
+        config SK_LED_GPIO
+            bool "Plain LED on a GPIO"
+    endchoice
+
+    config SK_LED_PIN
+        int "LED GPIO"
+        depends on !SK_LED_NONE
+        default 15 if SK_BOARD_S3_USB_OTG
+        default 48 if IDF_TARGET_ESP32S3
+        default 8
+        help
+            ESP32-S3-DevKitC-1: GPIO48 (v1.0) or GPIO38 (v1.1).
+            ESP32-C6-DevKitC-1 / C6 SuperMini: GPIO8.
+
+    config SK_LED_ACTIVE_LOW
+        bool "LED is active low"
+        depends on SK_LED_GPIO
+        default n if SK_BOARD_S3_USB_OTG
+        default y
+
+    config SK_BUTTON_PIN
+        int "Reset button GPIO (-1 = none)"
+        range -1 48
+        default 0 if IDF_TARGET_ESP32S3
+        default 9 if IDF_TARGET_ESP32C6 || IDF_TARGET_ESP32C3
+        default 0
+        help
+            Holding this button for 5 seconds resets all settings
+            (the ADB key and pairing are kept). Usually the BOOT button.
+
+endmenu

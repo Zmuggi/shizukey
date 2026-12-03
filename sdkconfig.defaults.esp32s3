@@ -1,0 +1,4 @@
+# The native USB port (GPIO19/20) is used as USB host for the phone,
+# so keep the console on UART0 (the "UART"/"COM" USB port of DevKit boards).
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
